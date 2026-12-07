@@ -1,0 +1,68 @@
+name: Durable State Handoff
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  capture-state:
+    name: capture-state
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Capture resumable repository state
+        id: state
+        run: |
+          set -euo pipefail
+          BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          COMMIT="$(git rev-parse HEAD)"
+          SHORT="$(git rev-parse --short HEAD)"
+
+          # A stable session id keyed by branch@commit lets a later run resume this snapshot.
+          {
+            echo "session_id=branch-${BRANCH//\//-}@${SHORT}"
+            echo "branch=${BRANCH}"
+            echo "commit=${COMMIT}"
+            echo "generated_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } > state.env
+
+          cat state.env >> "$GITHUB_OUTPUT"
+          echo "### Durable state snapshot" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat state.env >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload handoff artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: durable-state-${{ github.run_id }}
+          path: state.env
+          retention-days: 30
+
+  resume-state:
+    name: resume-state
+    needs: capture-state
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download handoff artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: durable-state-${{ github.run_id }}
+
+      - name: Resume from durable state (idempotent)
+        run: |
+          set -euo pipefail
+          # Downstream jobs resume from the artifact instead of hidden session context.
+          echo "Resumed state for session:"
+          cat state.env
+          echo "A resumed run keys off the same session_id and re-reads files before editing."

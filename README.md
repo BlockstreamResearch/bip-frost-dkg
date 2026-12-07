@@ -1544,6 +1544,36 @@ The `PATCH` version is incremented for other noteworthy changes (bug fixes, test
   * Let each participant encrypt the secret share intended for themselves so that it can be decrypted instead of re-derived during recovery. The encryption is symmetric to avoid the overhead of an ECDH computation.
 * *0.1.0* (2024-07-08): Publication of draft BIP on the bitcoin-dev mailing list
 
+## GH-600 Domain Status
+
+This repository doubles as a reference for the first three domains of the **GH-600 Agentic AI
+Systems** study guide. Reference study guide: [GH-600 Public Study Guide gist](https://gist.github.com/defconradio/e4941d7577cbd1e2a1b0ccf346515f74).
+The normative protocol code (`python/chilldkg_ref/`, `vectors/`) is out of scope for these changes.
+
+| Domain | Status | Repository evidence |
+|---|---|---|
+| **Domain 1: Prepare Agent Architecture and SDLC Processes** | ✅ Implemented | [Copilot instructions](.github/copilot-instructions.md), [Python example instructions](.github/instructions/python-examples.instructions.md), [PR template](.github/pull_request_template.md), [CI workflow](.github/workflows/validate-dkg.yml), [Domain 1 guide](docs/GH-600-Domain-1-SDLC-Guide.md) |
+| **Domain 2: Implement Tool Use and Environment Interaction** | ✅ Implemented | [Reviewer agent](.github/agents/dkg-reviewer.agent.md), [Implementer agent](.github/agents/dkg-implementer.agent.md), [Example skill](.github/skills/new-example/SKILL.md), [Debugging skill](.github/skills/chilldkg-debugging/SKILL.md), [MCP config](.github/mcp.json), [Cloud setup](.github/workflows/copilot-setup-steps.yml), [Domain 2 guide](docs/GH-600-Domain-2-Tools-Environment-Guide.md), [Domain 2 plan](docs/plans/gh-600-domain-2-plan.md) |
+| **Domain 3: Manage Memory, State, and Execution** | ✅ Implemented | [State instructions](.github/instructions/state-persistence.instructions.md), [Session recovery skill](.github/skills/session-state-recovery/SKILL.md), [Durable handoff workflow](.github/workflows/durable-state.yml), [SDK examples](docs/examples/sdk-session-persistence.md), [Domain 3 guide](docs/GH-600-Domain-3-Memory-State-Guide.md), [Domain 3 plan](docs/plans/gh-600-domain-3-plan.md) |
+| **Domain 4: Evaluation, Error Analysis, and Tuning** | ⬜ Planned | Test evidence, scans, workflow artifacts, root-cause analysis, prompt/tool/environment tuning |
+| **Domain 5: Orchestrate Multi-Agent Coordination** | ⬜ Planned | `/fleet`, matrix jobs, agent handoffs, conflict prevention, artifact-based consolidation |
+| **Domain 6: Implement Guardrails and Accountability** | ⬜ Planned | Branch protection, least privilege, hooks, approvals, audit logs, security scans |
+
+### Domain 1–3 Todo / Roadmap
+
+- [x] Repository-wide Copilot instructions
+- [x] Path-specific Python example instructions
+- [x] Pull request template with risk and validation evidence
+- [x] CI with concurrency controls and the `validate-chilldkg` gate
+- [x] Custom reviewer and implementer agents
+- [x] Reusable example-scaffolding and debugging skills
+- [x] Copilot cloud environment setup workflow
+- [x] Memory/session handoff conventions and durable-state workflow (Domain 3)
+- [ ] Deferred: a pure-Python resumable DKG-session slice mirroring `apagar-org`'s Kotlin
+      `SessionState`/`DetectContextDriftUseCase` (tracked here, not yet implemented)
+
+---
+
 ## Acknowledgments
 
 We thank Lloyd Fournier for many ideas as well as insightful and deep discussions.
